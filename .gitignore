@@ -1,0 +1,15 @@
+# clasp — contém o scriptId real, nunca versionar
+.clasp.json
+.clasprc.json
+
+# credenciais e dados locais
+*.env
+.env.*
+credentials*.json
+token*.json
+
+# sistema/editor
+.DS_Store
+.vscode/
+.idea/
+node_modules/

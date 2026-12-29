@@ -1,0 +1,553 @@
+<!doctype html><html lang="pt-BR"><head><script>
+(function(){
+ var READS={getMobileBootstrap:1,getDashboardV2:1,searchTransactions:1,getInvoicesData:1,getInvoiceDetail:1,getFixedBillsMonth:1,getTransaction:1,getRecurring:1};
+ function mk(ok,fail){var o={withSuccessHandler:function(f){return mk(f,fail)},withFailureHandler:function(f){return mk(ok,f)},withUserObject:function(){return o}};
+  return new Proxy(o,{get:function(t,k){if(k in t)return t[k];return function(){var a=[].slice.call(arguments),n=0;
+   (function go(){var r=google.script.run;if(ok)r=r.withSuccessHandler(ok);
+    r=r.withFailureHandler(function(e){var m=String((e&&e.message)||e||'');
+     if(READS[k]&&n<2&&/network|fetch|timeout|conex|rede|Failed|Load failed/i.test(m)){n++;setTimeout(go,700*n)}else if(fail)fail(e);else console.error(e)});
+    r[k].apply(r,a)})()}}})}
+ window.GSR=mk(null,null);
+})();
+</script>
+<script>(function(){try{var isMobile=/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||window.innerWidth<820;var qs=new URLSearchParams(location.search);if(isMobile&&qs.get('view')!=='mobile'){var appUrl='<?= appUrl ?>';if(appUrl&&window.top!==window.self){window.top.location.href=appUrl+'?view=mobile'}else{qs.set('view','mobile');location.replace(location.pathname+'?'+qs.toString())}}}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fluxo de Caixa Pessoal</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+:root{
+  --ink:#1a2e35;--paper:#f7f4ee;--panel:#ffffff;--line:#ddd6c4;--muted:#6b6459;
+  --teal:#2d6a6e;--teal-dim:#e4eeee;--brass:#9c7a3c;--brass-dim:#f3ead7;--rose:#a13d3d;--rose-dim:#f6e6e3;--red:#a13d3d;--green:#2d6a6e;--amber:#9c7a3c;--olive:#5f7a52;--plum:#6b4c6b;
+  --sans:'Inter',system-ui,-apple-system,Segoe UI,Arial,sans-serif;--display:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+header{background:var(--ink);color:#f4f1e8}
+.top{max-width:1280px;margin:auto;padding:16px 20px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.brand{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.01em}
+.statusbar{font-size:12px;color:#c9cdbf}
+.nav{max-width:1280px;margin:auto;display:flex;gap:2px;flex-wrap:wrap;padding:0 20px;border-top:1px solid #ffffff1f}
+.nav button{background:none;color:#c9cdbf;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 13px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;transition:color .15s,border-color .15s}
+.nav button:hover{color:#f4f1e8}
+.nav button.active{color:#f4f1e8;border-bottom-color:var(--brass)}
+main{max-width:1280px;margin:20px auto 60px;padding:0 20px}
+.hidden{display:none!important}
+.view{display:none}
+.view.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:14px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.sectionhead h3,.card h3{margin:0;font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:-.01em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:1px;margin-top:14px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi{background:var(--panel);padding:15px 14px;display:flex;flex-direction:column-reverse;gap:5px}
+.kpi b{font-size:11.5px;color:var(--muted);font-weight:500}
+.kpi span{font-family:var(--display);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .kpifoot{order:-1;font-size:10.5px;color:var(--muted);font-weight:500}
+.kpi.go{cursor:pointer;transition:background .12s}
+.kpi.go:hover{background:#faf8f2}
+.kpi.go:hover b{color:var(--teal)}
+.kpi.go::after{content:'›';position:absolute;top:10px;right:11px;color:var(--muted);font-size:15px;opacity:0;transition:opacity .12s}
+.kpi.go:hover::after{opacity:1}
+.kpi{position:relative}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;border:1px solid #cbc2ac;border-radius:7px;padding:9px 10px;background:var(--panel);font:inherit;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+textarea{min-height:74px}
+.btn{border:0;border-radius:7px;padding:10px 15px;font-weight:600;cursor:pointer;font:inherit;font-size:13.5px}
+.primary{background:var(--teal);color:#fff}
+.primary:hover{background:#245457}
+.secondary{background:transparent;color:var(--ink);border:1px solid #cbc2ac}
+.secondary:hover{border-color:var(--ink)}
+.danger{background:var(--rose-dim);color:var(--rose)}
+.ghost{background:transparent;color:var(--muted);border:1px dashed #cbc2ac}
+.small{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.msg{display:none;margin-top:10px;padding:9px 11px;border-radius:7px;font-size:13px}
+.msg.ok{display:block;background:var(--teal-dim);color:var(--teal)}
+.msg.err{display:block;background:var(--rose-dim);color:var(--rose)}
+.tablewrap{overflow:auto}
+.tbl{width:100%;border-collapse:collapse;min-width:900px}
+.tbl th{border-bottom:2px solid var(--ink);border-top:1px solid var(--line);padding:8px 8px 7px;font-size:11.5px;font-weight:600;text-align:left;color:var(--muted)}
+.tbl td{border-bottom:1px solid var(--line);padding:9px 8px;font-size:13px;text-align:left;vertical-align:middle}
+.tbl tbody tr:hover td{background:#faf8f2}
+.linkbtn{border:0;background:none;color:var(--teal);cursor:pointer;font-weight:600;padding:0;font:inherit;font-size:12.5px}
+.linkbtn:hover{text-decoration:underline}
+.badge{display:inline-block;border-radius:5px;padding:3px 8px;font-size:11px;font-weight:600}
+.badge.paid{background:var(--teal-dim);color:var(--teal)}
+.badge.pending{background:var(--brass-dim);color:var(--brass)}
+.badge.overdue{background:var(--rose-dim);color:var(--rose)}
+.badge.partial{background:#e9eef2;color:#3f5568}
+.badge.closed{background:#eee9dc;color:#7a7261}
+.green{color:var(--teal)}.red{color:var(--rose)}.amber{color:var(--brass)}
+.chartbox{height:260px;position:relative}
+.chartsvg{width:100%;height:100%;display:block}
+.dashgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.chart-bar,.chart-catbar{transition:filter .15s}
+.chart-bar:hover,.chart-catbar:hover{filter:brightness(1.12);cursor:pointer}
+.chart-dot{transition:r .15s;cursor:pointer}
+.chart-dot:hover{r:6}
+@media(prefers-reduced-motion:no-preference){
+  .chart-bar{transform-box:fill-box;transform-origin:bottom;animation:barGrow .5s cubic-bezier(.2,.7,.2,1) both}
+  .chart-catbar{transform-box:fill-box;transform-origin:left;animation:barSlideIn .5s cubic-bezier(.2,.7,.2,1) both}
+  .chart-line{stroke-dasharray:2400;stroke-dashoffset:2400;animation:lineDraw .7s ease-out forwards}
+  .chart-area{opacity:0;animation:fadeIn .5s ease-out .15s forwards}
+}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes barSlideIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes lineDraw{to{stroke-dashoffset:0}}
+@keyframes fadeIn{to{opacity:1}}
+.modal{position:fixed;inset:0;background:#1a2e35b3;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.show{display:flex}
+.modalbox.edit{max-width:920px;max-height:92vh;overflow:auto;padding:0;background:transparent;box-shadow:none}
+.modalbox.edit>.card{margin-top:0;box-shadow:0 20px 50px #1a2e3540}
+.dtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#f4f1e8;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:60}
+.dtoast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.modalbox{background:var(--panel);border-radius:10px;max-width:520px;width:100%;padding:20px;box-shadow:0 20px 50px #1a2e3540}
+.modal h3{margin-top:0;font-family:var(--display)}
+.filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+/* ── Relatório de fatura ── */
+.report{max-height:88vh;overflow:auto}
+.rephead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:11px;margin-bottom:14px}
+.repcard{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.01em}
+.repsub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.repstamp{text-align:right}
+.repsummary{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.repsummary>div{background:var(--panel);padding:10px 11px}
+.repsummary label{margin-bottom:4px;font-size:10.5px}
+.repsummary b{font-family:var(--display);font-size:15px;font-variant-numeric:tabular-nums}
+.reph4{font-family:var(--display);font-size:13px;margin:16px 0 7px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.reptbl{min-width:0;width:100%}
+.reptbl td,.reptbl th{padding:7px 7px;font-size:12.5px}
+.reptbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reptbl th.num{text-align:right}
+.reptbl .ck{width:26px;text-align:center}
+.reptbl .nowrap{white-space:nowrap}
+.reptbl tfoot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700;font-family:var(--display)}
+.reptbl .totlabel{text-align:right;text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+.repck{width:15px;height:15px;min-height:0;padding:0;accent-color:var(--teal)}
+.reptag{display:inline-block;background:var(--brass-dim);color:var(--brass);border-radius:4px;padding:1px 5px;font-size:10px;font-weight:600;margin-left:5px}
+.repcols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:4px}
+.repchecktip{background:var(--teal-dim);color:var(--teal);border-radius:7px;padding:8px 10px;margin-bottom:4px}
+.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+@media(max-width:820px){.repsummary{grid-template-columns:repeat(3,1fr)}.repcols{grid-template-columns:1fr}}
+@media print{
+  /* Só reformata a página quando o relatório da fatura está aberto; um Ctrl+P
+     normal continua imprimindo a tela como ela está. */
+  body.report-open *{visibility:hidden}
+  body.report-open #invoiceDetailModal,body.report-open #invoiceDetailModal *{visibility:visible}
+  body.report-open #invoiceDetailModal{position:absolute;inset:0;background:#fff;display:block!important;padding:0}
+  body.report-open .modalbox.report{max-width:100%;width:100%;box-shadow:none;border-radius:0;padding:0;max-height:none;overflow:visible}
+  .noprint{display:none!important}
+  .reptbl{page-break-inside:auto}
+  .reptbl tr{page-break-inside:avoid}
+  thead{display:table-header-group}
+  @page{margin:14mm}
+}
+@media(max-width:1050px){.kpis{grid-template-columns:repeat(3,1fr)}.grid,.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.dashgrid{grid-template-columns:1fr}}
+@media(max-width:650px){.kpis,.grid,.grid3,.filters{grid-template-columns:1fr}.nav{overflow-x:auto;flex-wrap:nowrap}.brand{font-size:17px}.statusbar{font-size:10px}.chartbox{height:220px}}
+/* ===== Dashboard v3: gráficos ===== */
+:root{--c1:#0093a3;--c2:#b5710c;--grid:#ece6d6}
+.ghead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.gsub{font-size:12px;color:var(--muted);margin-top:3px}
+.gleg{display:flex;gap:14px;font-size:12px;color:var(--muted);align-items:center;flex-wrap:wrap}
+.gleg span{display:inline-flex;align-items:center;gap:6px}
+.gleg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.gleg i.dash{width:16px;height:0;border-top:1.5px dashed var(--ink);border-radius:0;opacity:.55}
+.ghero{display:flex;align-items:baseline;gap:10px;margin:12px 0 4px;flex-wrap:wrap}
+.ghero b{font-family:var(--display);font-size:28px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ghero em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.cbox{position:relative;width:100%}
+.csvg{display:block;width:100%;overflow:visible}
+.csvg .ax{font:500 11px var(--sans);fill:var(--muted);font-variant-numeric:tabular-nums}
+.csvg .mx{font:500 12px var(--sans)}
+.csvg .vl{font:600 12.5px var(--display);fill:var(--ink);font-variant-numeric:tabular-nums}
+.csvg .hit{fill:transparent;cursor:pointer}
+.csvg .hl{fill:var(--ink);opacity:0;transition:opacity .15s}
+.csvg .grp{outline:none}
+.csvg .grp:hover .hl,.csvg .grp:focus-visible .hl{opacity:.05}
+.csvg .grp:focus-visible .hl{opacity:.09;stroke:var(--teal);stroke-width:1.5}
+.bars .seg{transition:opacity .15s,filter .15s}
+.bars .grp.sel .hl{opacity:.07}
+.bars .grp:hover .seg,.bars .grp:focus-visible .seg{opacity:1;filter:brightness(1.06)}
+.tview{margin-top:8px;font-size:12px;color:var(--muted)}
+.tview summary{cursor:pointer;width:max-content}
+.tview table{margin-top:8px}
+.ctip{position:fixed;z-index:300;pointer-events:none;background:var(--ink);color:#f4f1e8;border-radius:8px;padding:9px 11px;font-size:12px;min-width:160px;box-shadow:0 8px 22px rgba(26,46,53,.3);opacity:0;transition:opacity .1s}
+.ctip.on{opacity:1}
+.ctip-h{font-weight:600;color:#c9cdbf;margin-bottom:5px}
+.ctip-r{display:flex;align-items:center;gap:8px;padding:1.5px 0}
+.ctip-r i{width:12px;height:0;border-top:3px solid;border-radius:2px;flex:none}
+.ctip-r span{color:#c9cdbf;flex:1}
+.ctip-r b{font:600 13px var(--display);font-variant-numeric:tabular-nums;color:#fff}
+.ctip-s{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.16);font-size:11px;color:#c9cdbf}
+.catlist{display:flex;flex-direction:column;margin-top:8px}
+.catrow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(110px,180px) 1fr 116px 54px;align-items:center;gap:14px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px}
+.catrow:hover{background:#faf8f2}
+.catrow:focus-visible{outline:2px solid var(--teal)}
+.cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.ctrack{display:block;height:10px;background:#f1ece0;border-radius:5px;overflow:hidden}
+.catfill{display:block;height:100%;width:0;background:var(--c1);border-radius:0 4px 4px 0}
+.catrow.neutral .catfill{background:#9a9384}
+.cv{text-align:right;font:600 13px var(--display);font-variant-numeric:tabular-nums}
+.cp{text-align:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.catnote{margin-top:10px;padding:9px 11px;background:var(--brass-dim);border-radius:8px;font-size:12.5px;color:#5d4a22}
+.kpi span{white-space:nowrap}
+.ksub{font-size:11px;color:var(--muted);line-height:1.3}
+@media(max-width:700px){.catrow{grid-template-columns:1fr 100px 48px}.ctrack{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .bars .seg{transform-box:fill-box;transform-origin:50% 100%;animation:segUp .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--k)*40ms)}
+ @keyframes segUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+ .cline{stroke-dasharray:4000;stroke-dashoffset:4000;animation:lineDraw2 1.1s ease-out .1s forwards}
+ @keyframes lineDraw2{to{stroke-dashoffset:0}}
+ .carea{animation:fadeIn2 .9s ease-out .3s both}
+ @keyframes fadeIn2{from{opacity:0}to{opacity:1}}
+ .catfill{transition:width .75s cubic-bezier(.2,.7,.2,1)}
+}
+
+.fut{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+.fut .card{margin-top:0}
+.fut .fsplit{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--line);margin:4px 0 6px}.fut .fsplit i{display:block;height:100%}
+.fut .flg{display:flex;gap:12px;font-size:12px;color:var(--muted);margin:2px 0 8px}.fut .flg b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.fut details{border-top:1px solid var(--line)}.fut summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;padding:10px 2px;font-weight:600}.fut summary::-webkit-details-marker{display:none}
+.fut .fit{display:flex;justify-content:space-between;gap:10px;padding:5px 2px;font-size:12.5px;color:var(--muted)}
+.fut .fvr{margin:9px 0}.fut .fvr .l{display:flex;justify-content:space-between;font-size:12.5px}
+.freeb{border-radius:10px;padding:13px 16px;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--teal-dim);border:1px solid var(--line)}
+.freeb.neg{background:var(--rose-dim)}.freeb small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}.freeb .fv{font:700 22px var(--display);white-space:nowrap}
+.stale{background:var(--brass-dim);border:1px solid #e0cfa6;border-radius:10px;padding:13px 16px;margin:0 0 14px;color:var(--ink)}
+.stale h4{margin:0 0 4px;font:700 14px var(--display)}
+.stale p{margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+.stale .srow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:7px 0;border-top:1px solid #e0cfa6;font-size:13px}
+.stale .srow b{font-variant-numeric:tabular-nums}
+.stale .sdup{color:var(--rose);font-weight:700;font-size:11.5px}
+.stale button{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:5px 10px;font:600 12px var(--sans);cursor:pointer;color:var(--ink);margin-left:6px}
+.hsum{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.hsum div{display:flex;flex-direction:column;gap:2px}.hsum span{font-size:11.5px;color:var(--muted)}.hsum b{font:600 17px var(--display);font-variant-numeric:tabular-nums}
+.hsum .red{color:var(--rose)}.hsum .green{color:var(--teal)}.hsumnote{font-size:12px;color:var(--muted);margin-top:6px}
+</style></head><body>
+<header><div class="top"><div class="brand">💰 Fluxo de Caixa Pessoal</div><div id="statusbar">Conectando…</div></div><nav class="nav"><button data-view="dashboard" class="active">📊 Dashboard</button><button data-view="lancamento">➕ Lançamento</button><button data-view="faturas">🧾 Faturas</button><button data-view="cartoes">💳 Cartões</button><button data-view="recorrentes">🔄 Recorrentes</button><button data-view="historico">📋 Histórico</button></nav></header>
+<main>
+<section id="dashboard" class="view active">
+<div id="staleBox"></div>
+<div id="freeBox"></div>
+<div class="kpis"><div class="kpi go" onclick="kpiGo('saldo')" title="Clique para conciliar o saldo"><b>Saldo bancário atual</b><span id="kSaldo">—</span></div><div class="kpi go" onclick="kpiGo('paid')" title="Ver os pagamentos do mês"><small class="ksub" id="kPaidSub"></small><b>Pago no mês</b><span id="kPaid">—</span></div><div class="kpi go" onclick="kpiGo('received')" title="Ver o que entrou no mês"><b>Recebido no mês</b><span id="kReceived">—</span></div><div class="kpi go" onclick="kpiGo('topay')" title="Ver o que falta pagar"><b>A pagar no mês</b><span id="kToPay">—</span></div><div class="kpi go" onclick="kpiGo('toreceive')" title="Ver o que falta receber"><b>A receber no mês</b><span id="kToReceive">—</span></div><div class="kpi"><b>Saldo projetado</b><span id="kProj">—</span></div><div class="kpi go" onclick="kpiGo('overdue')" title="Ver as faturas vencidas"><b>Faturas vencidas</b><span id="kOverdue">—</span></div></div>
+<div class="fut"><div class="card"><div class="sectionhead"><h3>Próximos 90 dias</h3></div><div class="small" id="fuSub" style="color:var(--muted);font-size:12.5px">—</div><div id="fuMonths"></div></div><div class="card"><div class="sectionhead"><h3>Fixas × variáveis</h3></div><div id="fvSub" style="color:var(--muted);font-size:12.5px">—</div><div id="fvBox"></div></div></div>
+<div class="card"><div class="sectionhead"><h3>Resumo financeiro</h3><div class="actions"><input id="dashMonth" type="month" style="width:auto"></div></div><div class="grid3"><div><label>A pagar no mês</label><strong id="kComp">—</strong></div><div><label>Sobra projetada (fim do mês)</label><strong id="kSpend">—</strong></div><div><label>Status</label><strong id="kStatus">—</strong></div></div></div>
+<div class="dashgrid"><div class="card"><div class="ghead"><div><h3>Gastos por mês</h3><div class="gsub" id="gHeroSub">—</div></div><div class="gleg"><span><i style="background:var(--c1)"></i>Cartão</span><span><i style="background:var(--c2)"></i>Conta e Pix</span><span><i class="dash"></i>Média</span></div></div><div class="ghero"><b id="gHeroVal">—</b><em id="gHeroDelta"></em></div><div class="cbox"><svg id="chartAnnualExpenses" class="csvg" viewBox="0 0 600 290"></svg></div><div id="gTable"></div></div><div class="card"><div class="ghead"><div><h3>Acumulado no ano</h3><div class="gsub" id="cHeroSub">—</div></div></div><div class="ghero"><b id="cHeroVal">—</b></div><div class="cbox"><svg id="chartCumExpenses" class="csvg" viewBox="0 0 520 290"></svg></div></div></div>
+<div class="card"><div class="sectionhead"><div><h3>Gastos por categoria</h3><div class="gsub" id="catLegend"></div></div><label class="small" style="display:flex;align-items:center;gap:5px;font-weight:400;margin:0"><input type="checkbox" id="catAccum" style="width:auto"> Acumulado do ano</label></div><div id="catNote" class="catnote hidden"></div><div id="catList" class="catlist"></div></div>
+<div class="card"><div class="sectionhead"><h3>Faturas no mês</h3><button class="btn secondary" onclick="setView('faturas')">Ver faturas</button></div><div class="tablewrap"><table class="tbl"><thead><tr><th>Cartão</th><th>Vencimento</th><th>Total</th><th>Pago</th><th>Saldo</th><th>Status</th></tr></thead><tbody id="dashInvoices"></tbody></table></div></div>
+<div class="card"><h3>Projeção de 12 meses</h3><div class="gsub" style="margin-bottom:8px">Contas a pagar = contas fixas e avulsas pagas por conta ou Pix. Faturas de cartão ficam na coluna Cartões.</div><div class="tablewrap"><table class="tbl"><thead><tr><th>Mês</th><th>Receitas</th><th>Contas a pagar</th><th>Cartões</th><th>Fluxo líquido</th><th>Saldo projetado</th></tr></thead><tbody id="projBody"></tbody></table></div></div>
+</section>
+<div class="modal" id="editModal" onclick="if(event.target===this)resetForm()"><div class="modalbox edit" id="editHost"></div></div><div class="dtoast" id="dtoast"></div>
+<section id="lancamento" class="view"><div class="card"><div class="sectionhead"><h3 id="launchTitle">Novo lançamento</h3><button class="btn secondary hidden" id="cancelEdit">Cancelar edição</button></div><div id="editHint" class="small hidden">Compra parcelada: as parcelas são recalculadas; os pagamentos de fatura já registrados não são apagados.</div><div class="grid"><div><label>Tipo</label><select id="type"><option>Despesa</option><option>Receita</option></select></div><div><label>Data</label><input id="date" type="date"></div><div><label>Descrição</label><input id="description" placeholder="Ex.: Mercado / Salário"></div><div><label>Categoria</label><select id="category"></select></div><div><label>Forma de pagamento / recebimento</label><select id="payment"><option>Conta</option><option>Pix</option><option>Cartão</option></select></div><div id="cardBox"><label>Cartão</label><select id="card"></select></div><div id="installmentBox"><label>Parcelas</label><input id="installments" type="number" min="1" value="1"></div><div><label>Valor</label><input id="value" type="number" min="0.01" step="0.01"></div><div><label>Status</label><select id="status"></select></div><div id="paidDateWrap"><label>Data do pagamento/recebimento</label><input id="paidDate" type="date"></div><div><label>Tag / projeto <span class="small">(opcional — ex.: Viagem Fortaleza)</span></label><input id="tag" list="tagList" placeholder="Deixe em branco se não for de um projeto"><datalist id="tagList"></datalist></div><div class="full"><label>Observações</label><textarea id="notes"></textarea></div><div class="full actions"><button class="btn primary" id="launchBtn">LANÇAR</button><button class="btn secondary" id="clearBtn">LIMPAR</button></div></div><div id="msgLaunch" class="msg"></div></div><div class="card"><h3>Últimos lançamentos</h3><div class="tablewrap"><table class="tbl"><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Categoria</th><th>Tag</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="recentTxBody"></tbody></table></div></div></section>
+<section id="faturas" class="view"><div class="card"><div class="sectionhead"><h3>Faturas de cartão</h3><input id="invMonth" type="month" style="width:auto"></div><div class="tablewrap"><table class="tbl"><thead><tr><th>Cartão</th><th>Fechamento</th><th>Vencimento</th><th>Total</th><th>Pago</th><th>Saldo a pagar</th><th>Status</th><th>Ação</th></tr></thead><tbody id="invBody"></tbody></table></div></div><div class="card"><div class="sectionhead"><h3>Pagamentos de fatura realizados</h3></div><div class="tablewrap"><table class="tbl"><thead><tr><th>Data</th><th>Cartão</th><th>Vencimento</th><th>Valor</th><th>Observações</th></tr></thead><tbody id="fpayBody"></tbody></table></div></div></section>
+<section id="cartoes" class="view"><div class="card"><div class="sectionhead"><h3>Cartões cadastrados</h3><button class="btn secondary" onclick="loadCards()">Atualizar</button></div><div class="tablewrap"><table class="tbl"><thead><tr><th>Cartão</th><th>Vencimento</th><th>Fechamento</th><th>Status</th><th>Ações</th></tr></thead><tbody id="cardsBody"></tbody></table></div></div></section>
+<section id="recorrentes" class="view">
+<div class="card"><div class="sectionhead"><h3>Contas fixas do mês</h3><div class="actions"><input id="fbMonth" type="month" style="width:auto"><button class="btn secondary" id="fbGenerate">Gerar contas do mês</button></div></div>
+<div class="kpis" style="margin-top:0"><div class="kpi"><b>Total do mês</b><span id="fbTotal">—</span></div><div class="kpi"><b>Já pago</b><span id="fbPago">—</span></div><div class="kpi"><b>Em aberto</b><span id="fbAberto">—</span></div><div class="kpi"><b>Vencido</b><span id="fbVencido">—</span></div><div class="kpi"><b>Progresso</b><span id="fbProgresso">—</span></div></div>
+<div class="bar" style="margin-top:12px"><i id="fbBar" style="width:0%"></i></div>
+<div class="tablewrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>Venc.</th><th>Conta</th><th>Categoria</th><th class="num">Previsto</th><th class="num">Valor real</th><th>Status</th><th>Ações</th></tr></thead><tbody id="fbBody"></tbody></table></div>
+<div id="msgFb" class="msg"></div></div>
+<div class="card"><div class="sectionhead"><h3 id="recTitle">Cadastrar conta fixa / recorrente</h3><button class="btn secondary hidden" id="cancelRecEdit">Cancelar edição</button></div><div class="grid"><div><label>Tipo</label><select id="recType"><option>Despesa</option><option>Receita</option></select></div><div><label>Dia</label><input id="recDay" type="number" min="1" max="31" value="10"></div><div><label>Descrição</label><input id="recDesc"></div><div><label>Categoria</label><select id="recCat"></select></div><div><label>Valor</label><input id="recValue" type="number" min="0.01" step="0.01"></div><div><label>Ativo</label><select id="recActive"><option value="true">Ativo</option><option value="false">Inativo</option></select></div><div><label>Tipo de valor</label><select id="recVariable"><option value="false">Fixo (sempre igual)</option><option value="true">Variável (usa média dos últimos 3)</option></select></div><div class="actions" style="align-items:end"><button class="btn primary" id="saveRecBtn">SALVAR</button></div></div><div id="msgRec" class="msg"></div></div><div class="card"><h3>Moldes cadastrados</h3><div class="small" style="margin:-6px 0 10px">Estes são os moldes. O que você paga de verdade aparece no painel acima.</div><div class="tablewrap"><table class="tbl"><thead><tr><th>Tipo</th><th>Descrição</th><th>Categoria</th><th>Dia</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="recBody"></tbody></table></div></div></section>
+<section id="historico" class="view"><div class="card"><div class="sectionhead"><h3>Histórico</h3><div class="actions"><button class="btn secondary" id="clearFilters">Limpar</button><button class="btn primary" id="applyFilters">Filtrar</button></div></div><div class="filters"><div><label>De</label><input id="fFrom" type="date"></div><div><label>Até</label><input id="fTo" type="date"></div><div><label>Tipo</label><select id="fType"><option value="">Todos</option><option>Despesa</option><option>Receita</option></select></div><div><label>Status</label><select id="fStatus"><option value="">Todos</option><option>A pagar</option><option>Pago</option><option>Parcial</option><option>A receber</option><option>Recebido</option><option>Cancelado</option></select></div><div><label>Categoria</label><select id="fCategory"><option value="">Todas</option></select></div><div><label>Forma</label><select id="fPayment"><option value="">Todas</option><option>Conta</option><option>Pix</option><option>Cartão</option></select></div><div><label>Cartão</label><select id="fCard"><option value="">Todos</option></select></div><div><label>Tag</label><select id="fTag"><option value="">Todas as tags</option></select></div><div><label>Buscar</label><input id="fQ" placeholder="Descrição, categoria…"></div></div><div id="histTotal"></div></div><div class="card"><div class="tablewrap"><table class="tbl"><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Categoria</th><th>Tag</th><th>Forma</th><th>Cartão</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="txBody"></tbody></table></div><div class="sectionhead" style="margin-top:12px;justify-content:center;gap:16px"><button class="btn secondary" id="histPrev">◀ Mês anterior</button><strong id="histMonthLabel">—</strong><button class="btn secondary" id="histNext">Próximo mês ▶</button></div></div></section>
+</main>
+<div id="balanceModal" class="modal"><div class="modalbox"><h3>Conciliar saldo bancário</h3><p class="small" id="lastReconLabel">—</p><div class="grid3"><div><label>Saldo atual</label><input id="newBalance" type="number" step="0.01"></div><div><label>Data e hora</label><input id="newBalanceDate" type="datetime-local"></div><div><label>Observações</label><input id="reconNotes" placeholder="Ex.: tarifa ou rendimento"></div></div><div class="actions" style="margin-top:14px"><button class="btn primary" onclick="saveBalance()">Salvar saldo</button><button class="btn secondary" onclick="closeModal('balanceModal')">Cancelar</button></div><div id="msgBalance" class="msg"></div></div></div>
+<div id="payModal" class="modal"><div class="modalbox"><h3>Pagamento de fatura</h3><div class="small" id="payInvoiceInfo"></div><div style="margin-top:12px"><label>Valor a pagar</label><input id="payAmount" type="number" min="0.01" step="0.01"></div><div style="margin-top:12px"><label>Data do pagamento</label><input id="payDate" type="date"></div><div style="margin-top:12px"><label>Observações</label><textarea id="payNotes"></textarea></div><div class="actions" style="margin-top:14px"><button class="btn primary" onclick="confirmPayInvoice()">Registrar pagamento</button><button class="btn secondary" onclick="closeModal('payModal')">Cancelar</button></div><div id="msgPay" class="msg"></div></div></div>
+<div id="fbPayModal" class="modal"><div class="modalbox" style="max-width:460px"><h3 id="fbPayTitle">Pagar conta fixa</h3><div class="small" id="fbPayHint" style="margin-bottom:12px"></div><div class="grid3"><div><label>Valor pago</label><input id="fbPayValue" type="number" min="0.01" step="0.01"></div><div><label>Data do pagamento</label><input id="fbPayDate" type="date"></div></div><div class="actions" style="margin-top:14px"><button class="btn primary" id="fbPayConfirm">Confirmar pagamento</button><button class="btn secondary" onclick="closeModal('fbPayModal')">Cancelar</button></div><div id="msgFbPay" class="msg"></div></div></div>
+<div id="invoiceDetailModal" class="modal"><div class="modalbox report" style="max-width:920px">
+<div class="sectionhead noprint"><h3>Relatório da fatura</h3><div class="actions"><button class="btn secondary" onclick="window.print()">Imprimir / PDF</button><button class="btn secondary" onclick="closeModal('invoiceDetailModal')">Fechar</button></div></div>
+<div id="invoiceReport">
+  <div class="rephead"><div><div class="repcard" id="repCard">—</div><div class="repsub" id="repPeriod">—</div></div><div class="repstamp"><div id="repStatus"></div><div class="small" id="repGenerated"></div></div></div>
+  <div class="repsummary">
+    <div><label>Fechamento</label><b id="repClose">—</b></div>
+    <div><label>Vencimento</label><b id="repDue">—</b></div>
+    <div><label>Total da fatura</label><b id="repTotal">—</b></div>
+    <div><label>Pago</label><b id="repPaid">—</b></div>
+    <div><label>Saldo a pagar</label><b id="repOutstanding">—</b></div>
+    <div><label>Lançamentos</label><b id="repCount">—</b></div>
+  </div>
+  <div class="repchecktip small noprint">Confira linha a linha contra a fatura do banco. Use a coluna ✓ para ir marcando o que bateu — a marcação é só visual, não altera nada no sistema.</div>
+  <h4 class="reph4">Lançamentos da fatura</h4>
+  <table class="tbl reptbl"><thead><tr><th class="ck">✓</th><th>Data</th><th>Descrição</th><th>Categoria</th><th>Parcela</th><th class="num">Valor</th><th class="noprint">Status</th></tr></thead><tbody id="invoiceItemsBody"></tbody><tfoot><tr><td colspan="5" class="totlabel">Total</td><td class="num" id="repItemsTotal">—</td><td class="noprint"></td></tr></tfoot></table>
+  <div class="repcols">
+    <div><h4 class="reph4">Por categoria</h4><table class="tbl reptbl"><thead><tr><th>Categoria</th><th class="num">Valor</th><th class="num">%</th></tr></thead><tbody id="invoiceCatBody"></tbody></table></div>
+    <div><h4 class="reph4">Pagamentos registrados</h4><table class="tbl reptbl"><thead><tr><th>Data</th><th class="num">Valor</th><th>Observações</th></tr></thead><tbody id="invoicePaymentsBody"></tbody></table><div class="small" id="repInstallmentNote" style="margin-top:8px"></div></div>
+  </div>
+</div></div></div>
+<script>
+let APP=null,EDIT_ID=null,REC_EDIT_ID=null,PAY_KEY=null;const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),esc=s=>String(s??'').replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function fmtStatus(s){const c=s==='Pago'||s==='Recebido'||s==='Paga'?'paid':(s==='A pagar'||s==='A receber'?'pending':(s==='Vencida'?'overdue':(s==='Parcial'?'partial':'closed')));return '<span class="badge '+c+'">'+esc(s)+'</span>'}
+function show(id,msg,cls){$(id).textContent=msg;$(id).className='msg '+cls;$(id).style.display='block';setTimeout(()=>$(id).style.display='none',3500)}
+function setView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));loadView(id)}
+function loadView(id){if(id==='dashboard')loadDash();if(id==='lancamento')loadRecentTx();if(id==='faturas')loadInvoices();if(id==='cartoes')loadCards();if(id==='recorrentes'){loadFixedBills();loadRecurring()}if(id==='historico'){fillHistoryFilters();const t=(APP&&APP.today||localDateTimeValue()).split(/[-T]/);histSetMonth(Number(t[0]),Number(t[1]))}}
+function loadRecentTx(){GSR.withSuccessHandler(rows=>{$('recentTxBody').innerHTML=rows.slice(0,30).map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.description)+'</td><td>'+esc(r.category)+'</td><td>'+(r.tag?'<span class="small">'+esc(r.tag)+'</span>':'—')+'</td><td>'+money(r.value)+'</td><td>'+fmtStatus(r.status)+'</td><td>'+(r.source==='Fatura'?'<span class="small">Fatura</span>':'<div class="actions"><button class="linkbtn" onclick="editTx(\''+r.id+'\')">Editar</button><button class="linkbtn" onclick="delTx(\''+r.id+'\')">Excluir</button></div>')+'</td></tr>').join('')||'<tr><td colspan="8" class="small">Nenhum lançamento ainda.</td></tr>'}).withFailureHandler(()=>{}).searchTransactions({})}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+function loadApp(){GSR.withSuccessHandler(d=>{APP=d;$('statusbar').textContent='Conectado • saldo '+money(d.balance);$('dashMonth').value=d.today.slice(0,7);$('invMonth').value=d.today.slice(0,7);$('fbMonth').value=d.today.slice(0,7);$('newBalanceDate').value=localDateTimeValue();$('tagList').innerHTML=(d.tags||[]).map(x=>'<option value="'+esc(x)+'">').join('');initForm();fillHistoryFilters();loadDash()}).withFailureHandler(e=>{alert(e.message||e);$('statusbar').textContent='Erro ao conectar'}).getAppData()}
+function initForm(){$('date').value=APP.today;$('card').innerHTML=APP.cards.map(x=>'<option>'+esc(x)+'</option>').join('');fillCategories();fillRecCategories();updateStatusOptions();toggleLaunch();resetForm()}
+function fillCategories(){const a=$('type').value==='Receita'?APP.incomeCategories:APP.expenseCategories;$('category').innerHTML=a.map(x=>'<option>'+esc(x)+'</option>').join('')}
+function fillRecCategories(){const a=$('recType').value==='Receita'?APP.incomeCategories:APP.expenseCategories;$('recCat').innerHTML=a.map(x=>'<option>'+esc(x)+'</option>').join('')}
+function updateStatusOptions(){const a=$('type').value==='Receita'?APP.statuses.income:APP.statuses.expense;const old=$('status').value;$('status').innerHTML=a.map(x=>'<option>'+esc(x)+'</option>').join('');if(a.includes(old))$('status').value=old;updatePaidDateVisibility()}
+function toggleLaunch(){const income=$('type').value==='Receita',card=!income&&$('payment').value==='Cartão';$('cardBox').style.display=card?'block':'none';$('installmentBox').style.display=card?'block':'none';if(income)$('payment').value='Conta';if(!card)$('installments').value=1;if(card)$('status').value='A pagar';updatePaidDateVisibility()}
+function updatePaidDateVisibility(){const s=$('status').value;$('paidDateWrap').style.display=(s==='Pago'||s==='Recebido')?'block':'none'}
+$('type').addEventListener('change',()=>{fillCategories();updateStatusOptions();toggleLaunch()});$('payment').addEventListener('change',toggleLaunch);$('status').addEventListener('change',updatePaidDateVisibility);$('recType').addEventListener('change',fillRecCategories);$('dashMonth').addEventListener('change',loadDash);$('invMonth').addEventListener('change',loadInvoices);$('catAccum').addEventListener('change',renderCategoryChart);$('fbMonth').addEventListener('change',loadFixedBills);$('fbGenerate').addEventListener('click',fbGenerate);$('fbPayConfirm').addEventListener('click',fbConfirmPay);
+$('launchBtn').addEventListener('click',saveTransaction);$('clearBtn').addEventListener('click',resetForm);$('cancelEdit').addEventListener('click',resetForm);$('saveRecBtn').addEventListener('click',saveRec);$('cancelRecEdit').addEventListener('click',resetRecForm);$('applyFilters').addEventListener('click',loadHistory);$('clearFilters').addEventListener('click',()=>{$('fQ').value='';['fType','fStatus','fCategory','fPayment','fCard','fTag'].forEach(id=>$(id).value='');loadHistory()});
+let HIST_YEAR=null,HIST_MONTH=null;
+function histSetMonth(y,m){HIST_YEAR=y;HIST_MONTH=m;const mm=String(m).padStart(2,'0'),last=new Date(y,m,0).getDate();$('fFrom').value=y+'-'+mm+'-01';$('fTo').value=y+'-'+mm+'-'+String(last).padStart(2,'0');$('histMonthLabel').textContent=MONTHS[m-1]+'/'+y;loadHistory()}
+function histShift(delta){let m=HIST_MONTH+delta,y=HIST_YEAR;if(m<1){m=12;y--}if(m>12){m=1;y++}histSetMonth(y,m)}
+$('histPrev').addEventListener('click',()=>histShift(-1));$('histNext').addEventListener('click',()=>histShift(1));
+var EDIT_MODAL=false,DTOAST_T=null;
+function dtoast(m){const t=$('dtoast');t.textContent=m;t.classList.add('on');clearTimeout(DTOAST_T);DTOAST_T=setTimeout(()=>t.classList.remove('on'),2600)}
+// Ao editar fora da aba Lançamento, o MESMO formulário é movido para uma janela por cima da tela atual
+// (Histórico continua com os filtros); ao fechar/salvar ele volta para a aba Lançamento.
+function openEditModal(){const card=$('lancamento').querySelector('.card');if(!card)return;$('editHost').appendChild(card);$('editModal').classList.add('show');EDIT_MODAL=true}
+function closeEditModal(){if(!EDIT_MODAL)return;EDIT_MODAL=false;const card=$('editHost').querySelector('.card');if(card)$('lancamento').prepend(card);$('editModal').classList.remove('show')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&EDIT_MODAL)resetForm()});
+function resetForm(){closeEditModal();EDIT_ID=null;$('launchTitle').textContent='Novo lançamento';$('cancelEdit').classList.add('hidden');$('editHint').classList.add('hidden');$('description').value='';$('value').value='';$('notes').value='';$('tag').value='';$('installments').value=1;$('type').value='Despesa';$('payment').value='Conta';updateStatusOptions();$('status').value='A pagar';$('paidDate').value='';$('launchBtn').textContent='LANÇAR';$('date').value=APP.today;fillCategories();toggleLaunch()}
+function saveTransaction(){const p={id:EDIT_ID,type:$('type').value,date:$('date').value,description:$('description').value.trim(),category:$('category').value,payment:$('payment').value,card:$('card').value,installments:$('installments').value,value:$('value').value,status:$('status').value,paidDate:$('paidDate').value,notes:$('notes').value,tag:$('tag').value.trim()};if(!p.description||p.value===''||!p.date){show('msgLaunch','Preencha data, descrição e valor.','err');return}$('launchBtn').disabled=true;const fn=EDIT_ID?'updateTransaction':'registerTransaction';GSR.withSuccessHandler(r=>{if(EDIT_MODAL)dtoast('Lançamento atualizado.');show('msgLaunch',(EDIT_ID?'Lançamento atualizado.':'Lançamento salvo.')+(r.firstInvoice?' Primeira fatura: '+r.firstInvoice:''),'ok');$('launchBtn').disabled=false;resetForm();loadDash();loadHistory();loadInvoices();loadRecentTx()}).withFailureHandler(e=>{show('msgLaunch',e.message||'Erro.','err');$('launchBtn').disabled=false})[fn](p)}
+function editTx(id){const emJanela=!document.getElementById('lancamento').classList.contains('active');GSR.withSuccessHandler(r=>{EDIT_ID=r.id;if(emJanela)openEditModal();else setView('lancamento');$('launchTitle').textContent='Editar lançamento';$('cancelEdit').classList.remove('hidden');$('editHint').classList.remove('hidden');$('type').value=r.type;fillCategories();$('date').value=r.date.split('/').reverse().join('-');$('description').value=r.description;$('category').value=r.category;$('payment').value=r.payment;$('card').value=r.card;$('installments').value=r.installments;$('value').value=r.value;$('status').value=r.status;$('paidDate').value=r.paidDate?r.paidDate.split('/').reverse().join('-'):'';$('notes').value=r.notes;$('tag').value=r.tag||'';$('launchBtn').textContent='SALVAR ALTERAÇÕES';updateStatusOptions();$('status').value=r.status;toggleLaunch();updatePaidDateVisibility()}).getTransaction(id)}
+function delTx(id){if(!confirm('Excluir este lançamento e as parcelas vinculadas?'))return;GSR.withSuccessHandler(()=>{loadHistory();loadDash();loadInvoices();loadRecentTx()}).withFailureHandler(e=>alert(e.message||e)).deleteTransaction(id)}
+function markTx(id,status){GSR.withSuccessHandler(()=>{loadHistory();loadDash();loadRecentTx()}).withFailureHandler(e=>alert(e.message||e)).markTransactionStatus(id,status,'')}
+function loadCards(){GSR.withSuccessHandler(rows=>{$('cardsBody').innerHTML=rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>dia '+r.due+'</td><td>dia '+r.close+'</td><td>'+fmtStatus(r.active?'Ativo':'Inativo')+'</td><td><button class="linkbtn" onclick="editCard(\''+r.id+'\')">Editar datas</button> <button class="linkbtn" onclick="delCard(\''+r.id+'\')">Excluir</button></td></tr>').join('')}).withFailureHandler(e=>alert(e.message||e)).getCardsData()}
+function editCard(id){GSR.withSuccessHandler(rows=>{const r=rows.find(x=>x.id===id);if(!r){alert('Cartão não encontrado.');return}const d=prompt('Dia do vencimento (1-31):',r.due);if(d===null)return;const c=prompt('Dia do fechamento (1-31):',r.close);if(c===null)return;GSR.withSuccessHandler(loadCards).withFailureHandler(e=>alert(e.message||e)).updateCard({id:r.id,due:Number(d),close:Number(c),active:r.active})}).withFailureHandler(e=>alert(e.message||e)).getCardsData()}
+function delCard(id){if(confirm('Excluir este cartão? Cartões com histórico não podem ser excluídos.'))GSR.withSuccessHandler(loadCards).withFailureHandler(e=>alert(e.message||e)).deleteCard(id)}
+function loadInvoices(){GSR.withSuccessHandler(rows=>{const m=$('invMonth').value;const filt=rows.filter(r=>!m||String(r.dueISO||'').slice(0,7)===m);$('invBody').innerHTML=filt.map(r=>'<tr><td>'+esc(r.card)+'</td><td>'+esc(r.close)+'</td><td>'+esc(r.due)+'</td><td>'+money(r.total)+'</td><td>'+money(r.paid)+'</td><td>'+money(r.outstanding)+'</td><td>'+fmtStatus(r.status)+'</td><td><div class="actions"><button class="linkbtn" onclick="openInvoiceDetail(\''+r.key+'\')">Ver</button>'+(r.outstanding>0.005?'<button class="linkbtn" onclick="openPayModal(\''+r.key+'\',\''+esc(r.card)+'\',\''+r.due+'\','+r.outstanding+')">Pagar</button>':'')+'</div></td></tr>').join('')||'<tr><td colspan="8" class="small">Nenhuma fatura encontrada neste mês.</td></tr>'}).withFailureHandler(e=>alert(e.message||e)).getInvoicesData();GSR.withSuccessHandler(rows=>{$('fpayBody').innerHTML=rows.slice().reverse().slice(0,100).map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.card)+'</td><td>'+esc(r.due)+'</td><td>'+money(r.value)+'</td><td>'+esc(r.notes||'')+'</td></tr>').join('')||'<tr><td colspan="5" class="small">Nenhum pagamento registrado.</td></tr>'}).getInvoicePaymentsData()}
+function openInvoiceDetail(key){GSR.withSuccessHandler(r=>{const i=r.invoice;
+ $('repCard').textContent=i.card;
+ $('repPeriod').textContent=r.periodStart?('Compras de '+r.periodStart+' a '+r.periodEnd):('Fechamento em '+i.close);
+ $('repStatus').innerHTML=fmtStatus(i.status);
+ $('repGenerated').textContent='Emitido em '+r.generatedAt;
+ $('repClose').textContent=i.close;$('repDue').textContent=i.due;
+ $('repTotal').textContent=money(i.total);$('repPaid').textContent=money(i.paid);
+ $('repOutstanding').textContent=money(i.outstanding);$('repOutstanding').className=i.outstanding>0.005?'red':'green';
+ $('repCount').textContent=r.itemCount+(r.itemCount===1?' lançamento':' lançamentos');
+ $('invoiceItemsBody').innerHTML=r.items.map(x=>'<tr><td class="ck"><input type="checkbox" class="repck" aria-label="Conferido"></td><td class="nowrap">'+esc(x.purchaseDate)+'</td><td>'+esc(x.description)+(x.tag?' <span class="reptag">'+esc(x.tag)+'</span>':'')+'</td><td>'+esc(x.category)+'</td><td class="nowrap">'+(x.totalParts>1?esc(x.part):'—')+'</td><td class="num">'+money(x.value)+'</td><td class="noprint">'+fmtStatus(x.status)+'</td></tr>').join('')||'<tr><td colspan="7" class="small">Nenhuma compra nesta fatura.</td></tr>';
+ $('repItemsTotal').textContent=money(r.items.reduce((s,x)=>s+x.value,0));
+ $('invoiceCatBody').innerHTML=r.byCategory.map(c=>'<tr><td>'+esc(c.category)+'</td><td class="num">'+money(c.value)+'</td><td class="num">'+c.pct.toFixed(1)+'%</td></tr>').join('')||'<tr><td colspan="3" class="small">—</td></tr>';
+ $('invoicePaymentsBody').innerHTML=r.payments.map(p=>'<tr><td class="nowrap">'+esc(p.date)+'</td><td class="num">'+money(p.value)+'</td><td>'+esc(p.notes||'')+'</td></tr>').join('')||'<tr><td colspan="3" class="small">Nenhum pagamento registrado.</td></tr>';
+ $('repInstallmentNote').textContent=r.installmentCount?(r.installmentCount+' lançamento(s) desta fatura são parcelas de compras maiores, somando '+money(r.installmentTotal)+'.'):'';
+ $('invoiceDetailModal').classList.add('show');document.body.classList.add('report-open')}).withFailureHandler(e=>alert(e.message||e)).getInvoiceDetail(key)}
+function openPayModal(key,card,due,outstanding){PAY_KEY=key;$('payInvoiceInfo').textContent='Cartão: '+card+' • Vencimento: '+due+' • Saldo: '+money(outstanding);$('payAmount').value=Number(outstanding).toFixed(2);$('payDate').value=APP.today;$('payNotes').value='';$('payModal').classList.add('show')}
+function confirmPayInvoice(){const amt=$('payAmount').value,date=$('payDate').value,notes=$('payNotes').value;GSR.withSuccessHandler(r=>{closeModal('payModal');loadInvoices();loadDash();show('msgLaunch','Pagamento de fatura registrado: '+money(r.payment),'ok')}).withFailureHandler(e=>show('msgPay',e.message||'Erro ao pagar fatura.','err')).payInvoice(PAY_KEY,amt,date,notes)}
+let FB_MONTH=null,FB_PAY=null;
+function loadFixedBills(){if(!APP)return;const m=$('fbMonth').value||APP.today.slice(0,7);FB_MONTH=m;
+ GSR.withSuccessHandler(d=>{
+  $('fbTotal').textContent=money(d.total);$('fbPago').textContent=money(d.totalPago);
+  $('fbAberto').textContent=money(d.totalAberto);
+  $('fbVencido').textContent=money(d.totalVencido);$('fbVencido').parentElement.style.color=d.totalVencido>0?'var(--red)':'';
+  $('fbProgresso').textContent=d.countPago+'/'+d.count;
+  $('fbBar').style.width=(d.count?Math.round(d.countPago/d.count*100):0)+'%';
+  $('fbBody').innerHTML=d.rows.map(r=>{
+   const dif=(r.linked&&Math.abs(r.value-r.expected)>0.005)?' <span class="reptag">'+(r.value>r.expected?'+':'')+money(r.value-r.expected)+'</span>':'';
+   const acoes=r.status==='Pago'
+     ? '<button class="linkbtn" onclick="fbUnpay(\''+r.txId+'\')">Desfazer</button>'
+     : '<button class="linkbtn" onclick="fbOpenPay(\''+r.id+'\')">Pagar</button>';
+   return '<tr><td class="nowrap">'+esc(r.due)+'</td><td>'+esc(r.description)+(r.variable?' <span class="reptag">variável</span>':'')+'</td><td>'+esc(r.category)+'</td><td class="num">'+money(r.expected)+'</td><td class="num">'+(r.linked?money(r.value)+dif:'—')+'</td><td>'+fmtStatus(r.status)+'</td><td>'+acoes+'</td></tr>'}).join('')
+   ||'<tr><td colspan="7" class="small">Nenhuma conta fixa ativa cadastrada.</td></tr>';
+ }).withFailureHandler(e=>show('msgFb','Erro ao carregar contas fixas: '+(e.message||e),'err')).getFixedBillsMonth(m)}
+function fbGenerate(){if(!confirm('Gerar os lançamentos das contas fixas deste mês que ainda não existem?'))return;
+ $('fbGenerate').disabled=true;
+ GSR.withSuccessHandler(r=>{$('fbGenerate').disabled=false;show('msgFb',r.message,'ok');loadFixedBills();loadDash();loadRecentTx()})
+  .withFailureHandler(e=>{$('fbGenerate').disabled=false;show('msgFb',e.message||'Erro.','err')}).generateFixedBills(FB_MONTH)}
+function fbOpenPay(recId){GSR.withSuccessHandler(d=>{const r=d.rows.find(x=>x.id===recId);if(!r)return;
+ FB_PAY=recId;$('fbPayTitle').textContent='Pagar: '+r.description;
+ $('fbPayHint').textContent=r.variable?('Previsto '+money(r.expected)+' (média dos últimos 3). Ajuste para o valor que veio na conta.'):('Valor cadastrado: '+money(r.expected)+'. Pode ajustar se veio diferente.');
+ $('fbPayValue').value=r.value;$('fbPayDate').value=r.dueISO;$('msgFbPay').className='msg';$('fbPayModal').classList.add('show')
+}).withFailureHandler(e=>alert(e.message||e)).getFixedBillsMonth(FB_MONTH)}
+function fbConfirmPay(){const p={recId:FB_PAY,month:FB_MONTH,value:$('fbPayValue').value,paidDate:$('fbPayDate').value};
+ if(!(Number(p.value)>0)){show('msgFbPay','Informe um valor maior que zero.','err');return}
+ $('fbPayConfirm').disabled=true;
+ GSR.withSuccessHandler(()=>{$('fbPayConfirm').disabled=false;closeModal('fbPayModal');show('msgFb','Pagamento registrado.','ok');loadFixedBills();loadDash();loadRecentTx()})
+  .withFailureHandler(e=>{$('fbPayConfirm').disabled=false;show('msgFbPay',e.message||'Erro.','err')}).payFixedBill(p)}
+function fbUnpay(txId){if(!confirm('Desfazer o pagamento? O lançamento volta para "A pagar".'))return;
+ GSR.withSuccessHandler(()=>{show('msgFb','Pagamento desfeito.','ok');loadFixedBills();loadDash();loadRecentTx()})
+  .withFailureHandler(e=>show('msgFb',e.message||'Erro.','err')).unpayFixedBill({txId:txId})}
+function loadRecurring(){GSR.withSuccessHandler(rows=>{$('recBody').innerHTML=rows.map(r=>'<tr><td>'+esc(r.type)+'</td><td>'+esc(r.description)+'</td><td>'+esc(r.category)+'</td><td>'+r.day+'</td><td>'+money(r.value)+(r.variable?' <span class="reptag">variável</span>':'')+'</td><td>'+fmtStatus(r.active?'Ativo':'Inativo')+'</td><td><button class="linkbtn" onclick="editRec(\''+r.id+'\')">Editar</button> <button class="linkbtn" onclick="delRec(\''+r.id+'\')">Excluir</button></td></tr>').join('')||'<tr><td colspan="7" class="small">Nenhum recorrente.</td></tr>'}).getRecurringData()}
+function saveRec(){const p={id:REC_EDIT_ID,type:$('recType').value,day:$('recDay').value,description:$('recDesc').value.trim(),category:$('recCat').value,value:$('recValue').value,active:$('recActive').value==='true',variable:$('recVariable').value==='true'};if(!p.description||p.value===''||!p.day){show('msgRec','Preencha descrição, valor e dia.','err');return}const fn=REC_EDIT_ID?'updateRecurring':'saveRecurring';GSR.withSuccessHandler(()=>{show('msgRec',REC_EDIT_ID?'Recorrente atualizado.':'Recorrente salvo.','ok');resetRecForm();loadRecurring();loadFixedBills();loadDash()}).withFailureHandler(e=>show('msgRec',e.message||'Erro.','err'))[fn](p)}
+function editRec(id){GSR.withSuccessHandler(r=>{REC_EDIT_ID=id;$('recTitle').textContent='Editar conta fixa / recorrente';$('cancelRecEdit').classList.remove('hidden');$('recType').value=r.type;fillRecCategories();$('recDay').value=r.day;$('recDesc').value=r.description;$('recCat').value=r.category;$('recValue').value=r.value;$('recActive').value=String(r.active);$('recVariable').value=String(!!r.variable);$('saveRecBtn').textContent='SALVAR ALTERAÇÕES';setView('recorrentes')}).getRecurring(id)}
+function delRec(id){if(!confirm('Excluir esta conta fixa/recorrente?'))return;GSR.withSuccessHandler(()=>{loadRecurring();loadDash()}).withFailureHandler(e=>alert(e.message||e)).deleteRecurring(id)}
+function resetRecForm(){REC_EDIT_ID=null;$('recTitle').textContent='Cadastrar conta fixa / recorrente';$('cancelRecEdit').classList.add('hidden');$('recDesc').value='';$('recValue').value='';$('recDay').value=10;$('recType').value='Despesa';$('recActive').value='true';$('recVariable').value='false';fillRecCategories();$('saveRecBtn').textContent='SALVAR'}
+function fillHistoryFilters(){if(!APP)return;const cats=[...new Set([...APP.expenseCategories,...APP.incomeCategories,'Pagamento de fatura'])].sort();$('fCategory').innerHTML='<option value="">Todas</option>'+cats.map(x=>'<option>'+esc(x)+'</option>').join('');$('fCard').innerHTML='<option value="">Todos</option>'+APP.cards.map(x=>'<option>'+esc(x)+'</option>').join('');$('fTag').innerHTML='<option value="">Todas as tags</option>'+(APP.tags||[]).map(x=>'<option>'+esc(x)+'</option>').join('')}
+function histSummary(rows,cap){
+ // Soma do que está filtrado. Pagamento de fatura NÃO entra na soma: as compras do cartão já estão listadas
+ // (somar os dois contaria o mesmo gasto duas vezes). Cancelados também ficam de fora.
+ let desp=0,rec=0,fat=0,nd=0,nr=0,nf=0;
+ rows.forEach(function(r){if(r.status==='Cancelado')return;if(r.source==='Fatura'){fat+=r.value;nf++;return}if(r.type==='Receita'){rec+=r.value;nr++}else{desp+=r.value;nd++}});
+ const liq=rec-desp;
+ let h='<div class="hsum"><div><span>Lançamentos</span><b>'+(nd+nr)+'</b></div>'+
+  (nd?'<div><span>Despesas</span><b class="red">'+money(desp)+'</b></div>':'')+
+  (nr?'<div><span>Receitas</span><b class="green">'+money(rec)+'</b></div>':'')+
+  ((nd&&nr)?'<div><span>Saldo</span><b class="'+(liq<0?'red':'green')+'">'+money(liq)+'</b></div>':'')+'</div>';
+ if(nf)h+='<div class="hsumnote">'+nf+' pagamento(s) de fatura ('+money(fat)+') aparecem na lista mas não entram na soma, porque as compras do cartão já estão contadas.</div>';
+ if(cap&&rows.length>=500)h+='<div class="hsumnote">Mostrando só os 500 mais recentes: a soma pode estar incompleta. Diminua o período.</div>';
+ return h}
+function loadHistory(){const f={dateFrom:$('fFrom').value,dateTo:$('fTo').value,type:$('fType').value,status:$('fStatus').value,category:$('fCategory').value,payment:$('fPayment').value,card:$('fCard').value,tag:$('fTag').value,q:$('fQ').value};GSR.withSuccessHandler(rows=>{$('txBody').innerHTML=rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.description)+'</td><td>'+esc(r.category)+'</td><td>'+(r.tag?esc(r.tag):'—')+'</td><td>'+esc(r.payment)+'</td><td>'+esc(r.card||'—')+'</td><td>'+money(r.value)+'</td><td>'+fmtStatus(r.status)+'</td><td>'+(r.source==='Fatura'?'<span class="small">Fatura</span>':'<div class="actions"><button class="linkbtn" onclick="editTx(\''+r.id+'\')">Editar</button><button class="linkbtn" onclick="delTx(\''+r.id+'\')">Excluir</button>'+(r.type==='Despesa'&&r.payment!=='Cartão'&&r.status==='A pagar'?'<button class="linkbtn" onclick="markTx(\''+r.id+'\',\'Pago\')">Marcar pago</button>':'')+(r.type==='Receita'&&r.status==='A receber'?'<button class="linkbtn" onclick="markTx(\''+r.id+'\',\'Recebido\')">Marcar recebido</button>':'')+'</div>')+'</td></tr>').join('')||'<tr><td colspan="10" class="small">Nenhum lançamento encontrado.</td></tr>';$('histTotal').innerHTML=histSummary(rows,true)}).withFailureHandler(e=>alert(e.message||e)).searchTransactions(f)}
+function openBalanceModal(){$('newBalance').value=APP.balance;$('newBalanceDate').value=localDateTimeValue();$('lastReconLabel').textContent=APP.balanceDate?('Conferido em '+fmtDate(APP.balanceDate)):'Nunca conferido';$('balanceModal').classList.add('show')}
+function closeModal(id){$(id).classList.remove('show');if(id==='invoiceDetailModal')document.body.classList.remove('report-open')}
+function saveBalance(){const b=$('newBalance').value,d=$('newBalanceDate').value;if(b===''||!d){show('msgBalance','Informe saldo e data.','err');return}GSR.withSuccessHandler(r=>{APP.balance=Number(b);APP.balanceDate=d;$('statusbar').textContent='Conectado • saldo '+money(b);closeModal('balanceModal');loadDash()}).withFailureHandler(e=>show('msgBalance',e.message||'Erro.','err')).reconcileBankBalance(b,d,$('reconNotes')?$('reconNotes').value:'')}
+function fmtDate(s){if(!s)return '—';const p=s.split('-');return p.length===3?p.reverse().join('/') : s}
+function topRoundRectPath_(x,y,w,h,r){if(w<=0||h<=0)return '';r=Math.min(r,w/2,h);return 'M'+x+','+(y+h)+' L'+x+','+(y+r)+' Q'+x+','+y+' '+(x+r)+','+y+' L'+(x+w-r)+','+y+' Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+' L'+(x+w)+','+(y+h)+' Z'}
+function rightRoundRectPath_(x,y,w,h,r){if(w<=0||h<=0)return '';r=Math.min(r,w,h/2);return 'M'+x+','+y+' L'+(x+w-r)+','+y+' Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+' L'+(x+w)+','+(y+h-r)+' Q'+(x+w)+','+(y+h)+' '+(x+w-r)+','+(y+h)+' L'+x+','+(y+h)+' Z'}
+
+
+
+const MONTHS=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+/* ===== Gráficos do Dashboard (v3): largura real, hover, clique para detalhar ===== */
+const MONTHS_FULL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let CTIP=null,DASH_ARGS=null;
+function niceMax_(m){if(!(m>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(m))),f=m/e,n=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10;return n*e}
+function axisLabel_(v){if(v===0)return '0';return v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':String(Math.round(v))}
+function tip_(){if(!CTIP){CTIP=document.createElement('div');CTIP.className='ctip';document.body.appendChild(CTIP)}return CTIP}
+function showTip_(ev,head,rows,sub){
+ const t=tip_();t.textContent='';
+ const h=document.createElement('div');h.className='ctip-h';h.textContent=head;t.appendChild(h);
+ rows.forEach(function(r){const d=document.createElement('div');d.className='ctip-r';if(r.key){const k=document.createElement('i');k.style.borderTopColor=r.key;d.appendChild(k)}const l=document.createElement('span');l.textContent=r.label;const v=document.createElement('b');v.textContent=r.value;d.appendChild(l);d.appendChild(v);t.appendChild(d)});
+ if(sub){const s=document.createElement('div');s.className='ctip-s';s.textContent=sub;t.appendChild(s)}
+ t.classList.add('on');moveTip_(ev)}
+function moveTip_(ev){const t=tip_(),pad=14,w=t.offsetWidth,h=t.offsetHeight;let x=ev.clientX+pad,y=ev.clientY+pad;if(x+w>innerWidth-8)x=ev.clientX-w-pad;if(y+h>innerHeight-8)y=ev.clientY-h-pad;t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,y)+'px'}
+function hideTip_(){if(CTIP)CTIP.classList.remove('on')}
+function setDashMonth_(y,i){$('dashMonth').value=y+'-'+String(i+1).padStart(2,'0');loadDash()}
+const emptySvg_=(svg,msg)=>{svg.setAttribute('viewBox','0 0 400 120');svg.setAttribute('height',120);svg.innerHTML='<text x="200" y="64" text-anchor="middle" class="ax">'+msg+'</text>'};
+
+function annualExpenseChart(tot,card,acct,avg,year,sel){
+ const svg=$('chartAnnualExpenses'),box=svg.parentElement;
+ const idx=tot.map((v,i)=>i).filter(i=>tot[i]>0);
+ if(!idx.length){emptySvg_(svg,'Sem gastos registrados no período');$('gTable').innerHTML='';return}
+ const W=Math.max(320,Math.round(box.clientWidth)||600),H=290,p={l:44,r:10,t:22,b:30};
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
+ const mx=niceMax_(Math.max.apply(null,idx.map(i=>tot[i]).concat([avg||0]))*1.06),y=v=>H-p.b-(H-p.t-p.b)*(v/mx),base=H-p.b;
+ const slot=(W-p.l-p.r)/idx.length,bw=Math.min(slot*.58,30);
+ let h='';
+ for(let g=0;g<=4;g++){const val=mx*g/4,yy=y(val);h+='<line x1="'+p.l+'" x2="'+(W-p.r)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--grid)"/><text x="'+(p.l-8)+'" y="'+(yy+4)+'" text-anchor="end" class="ax">'+axisLabel_(val)+'</text>'}
+ h+='<g class="bars'+(sel!=null?' has-sel':'')+'">';
+ idx.forEach(function(i,k){
+  const cx=p.l+k*slot+slot/2,x=cx-bw/2,c=card[i]||0,a=acct[i]||0,yC=y(c),yT=y(c+a),isSel=i===sel;
+  let seg='';
+  if(c>0){seg+= a>0?'<rect class="seg s1" x="'+x+'" y="'+yC+'" width="'+bw+'" height="'+Math.max(0,base-yC)+'" fill="var(--c1)"/>':'<path class="seg s1" d="'+topRoundRectPath_(x,yC,bw,base-yC,4)+'" fill="var(--c1)"/>'}
+  if(a>0){const bot=c>0?yC-2:base;seg+='<path class="seg s2" d="'+topRoundRectPath_(x,yT,bw,Math.max(1,bot-yT),4)+'" fill="var(--c2)"/>'}
+  h+='<g class="grp'+(isSel?' sel':'')+'" style="--k:'+k+'" data-i="'+i+'" tabindex="0" role="button" aria-label="'+MONTHS_FULL[i]+': '+money(tot[i])+'"><rect class="hl" x="'+(cx-slot/2)+'" y="'+p.t+'" width="'+slot+'" height="'+(base-p.t)+'" rx="6"/>'+seg.replace(/class="seg /g,'class="seg '+(isSel?'sel ':''))+'<text class="mx" x="'+cx+'" y="'+(H-9)+'" text-anchor="middle" style="font-weight:'+(isSel?700:500)+';fill:'+(isSel?'var(--ink)':'var(--muted)')+'">'+MONTHS[i]+'</text>';
+  if(isSel){const lx=Math.min(W-p.r-42,Math.max(p.l+42,cx));h+='<text class="vl" x="'+lx+'" y="'+(yT-8)+'" text-anchor="middle">'+money(tot[i]).replace(/\s/g,' ')+'</text>'}
+  h+='<rect class="hit" x="'+(cx-slot/2)+'" y="'+p.t+'" width="'+slot+'" height="'+(base-p.t+24)+'"/></g>';
+ });
+ h+='</g>';
+ if(avg>0){const ay=y(avg);h+='<line x1="'+p.l+'" x2="'+(W-p.r)+'" y1="'+ay+'" y2="'+ay+'" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="5 4"/><text class="ax" x="'+(W-p.r)+'" y="'+(ay-6)+'" text-anchor="end" style="fill:var(--ink)">média '+money(avg)+'</text>'}
+ svg.innerHTML=h;
+ svg.querySelectorAll('.grp').forEach(function(g){
+  const i=Number(g.dataset.i),dif=tot[i]-avg;
+  const show=ev=>showTip_(ev,MONTHS_FULL[i]+'/'+year,[{label:'Total',value:money(tot[i])},{key:'var(--c1)',label:'Cartão',value:money(card[i]||0)},{key:'var(--c2)',label:'Conta e Pix',value:money(acct[i]||0)}],(avg>0?money(Math.abs(dif))+(dif>=0?' acima':' abaixo')+' da média · ':'')+'clique para abrir o mês');
+  g.addEventListener('pointermove',show);g.addEventListener('pointerleave',hideTip_);
+  g.addEventListener('focus',()=>{const r=g.getBoundingClientRect();show({clientX:r.left+r.width/2,clientY:r.top+20})});g.addEventListener('blur',hideTip_);
+  g.addEventListener('click',()=>{hideTip_();setDashMonth_(year,i)});
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setDashMonth_(year,i)}});
+ });
+ $('gTable').innerHTML='<details class="tview"><summary>Ver em tabela</summary><table class="tbl"><thead><tr><th>Mês</th><th>Cartão</th><th>Conta e Pix</th><th>Total</th></tr></thead><tbody>'+idx.map(i=>'<tr><td>'+MONTHS_FULL[i]+'</td><td>'+money(card[i]||0)+'</td><td>'+money(acct[i]||0)+'</td><td>'+money(tot[i])+'</td></tr>').join('')+'</tbody></table></details>';
+}
+
+function cumChart(labels,cum,mon,year){
+ const svg=$('chartCumExpenses'),box=svg.parentElement,n=cum.length;
+ if(!n){emptySvg_(svg,'Sem dados');return}
+ const W=Math.max(320,Math.round(box.clientWidth)||520),H=290,p={l:44,r:14,t:26,b:30},ip=14;
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
+ const mx=niceMax_(Math.max.apply(null,cum)*1.06),y=v=>H-p.b-(H-p.t-p.b)*(v/mx),base=H-p.b,step=n>1?(W-p.l-p.r-2*ip)/(n-1):0,x=i=>p.l+ip+step*i;
+ let h='';
+ for(let g=0;g<=4;g++){const val=mx*g/4,yy=y(val);h+='<line x1="'+p.l+'" x2="'+(W-p.r)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--grid)"/><text x="'+(p.l-8)+'" y="'+(yy+4)+'" text-anchor="end" class="ax">'+axisLabel_(val)+'</text>'}
+ const pts=cum.map((v,i)=>x(i)+','+y(v)).join(' ');
+ h+='<polygon class="carea" points="'+x(0)+','+base+' '+pts+' '+x(n-1)+','+base+'" fill="var(--c1)" fill-opacity=".10"/>';
+ h+='<polyline class="cline" points="'+pts+'" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+ labels.forEach((l,i)=>{h+='<text class="mx" x="'+x(i)+'" y="'+(H-9)+'" text-anchor="middle" style="fill:'+(i===n-1?'var(--ink)':'var(--muted)')+';font-weight:'+(i===n-1?700:500)+'">'+l+'</text>'});
+ const lastX=x(n-1),lastY=y(cum[n-1]);
+ h+='<circle cx="'+lastX+'" cy="'+lastY+'" r="5" fill="var(--c1)" stroke="var(--panel)" stroke-width="2"/><text class="vl" x="'+Math.min(W-p.r-30,lastX)+'" y="'+(lastY-12)+'" text-anchor="middle">'+money(cum[n-1])+'</text>';
+ h+='<g id="cx" style="display:none"><line id="cxl" y1="'+p.t+'" y2="'+base+'" stroke="var(--ink)" stroke-opacity=".35"/><circle id="cxd" r="5" fill="var(--c1)" stroke="var(--panel)" stroke-width="2"/></g><rect id="cxhit" x="'+p.l+'" y="'+p.t+'" width="'+(W-p.l-p.r)+'" height="'+(base-p.t+24)+'" fill="transparent"/>';
+ svg.innerHTML=h;
+ const hit=$('cxhit'),g=$('cx'),cl=$('cxl'),cd=$('cxd'),total=cum[n-1]||1;
+ const at=ev=>{const r=svg.getBoundingClientRect(),mxp=(ev.clientX-r.left)*(W/r.width);return Math.max(0,Math.min(n-1,Math.round((mxp-p.l-ip)/(step||1))))};
+ hit.addEventListener('pointermove',ev=>{const i=at(ev);g.style.display='';cl.setAttribute('x1',x(i));cl.setAttribute('x2',x(i));cd.setAttribute('cx',x(i));cd.setAttribute('cy',y(cum[i]));showTip_(ev,MONTHS_FULL[MONTHS.indexOf(labels[i])]+'/'+year,[{key:'var(--c1)',label:'Acumulado',value:money(cum[i])},{label:'Gasto no mês',value:money(mon[i])}],(cum[i]/total*100).toFixed(0)+'% do total até '+labels[n-1].toLowerCase())});
+ hit.addEventListener('pointerleave',()=>{g.style.display='none';hideTip_()});
+}
+
+function categoryChart(rows){
+ const box=$('catList'),vals=(rows||[]).filter(r=>r[4]>0).sort((a,b)=>b[4]-a[4]);
+ box.textContent='';$('catNote').classList.add('hidden');
+ if(!vals.length){box.innerHTML='<div class="small" style="padding:18px 4px">Sem despesas no período selecionado.</div>';$('catLegend').textContent='';return}
+ const total=vals.reduce((s,r)=>s+r[4],0),max=vals[0][4],ytd=$('catAccum').checked;
+ $('catLegend').textContent=vals.length+' categorias · total '+money(total)+' · '+vals[0][0]+' concentra '+(vals[0][4]/total*100).toFixed(1).replace('.',',')+'%';
+ const outros=vals.find(r=>r[0]==='Outros');
+ if(outros&&outros[4]/total>.15){const n=$('catNote');n.textContent='"Outros" soma '+(outros[4]/total*100).toFixed(0)+'% do total. Reclassificar essas despesas deixa o gráfico mais útil. Clique na linha para ver os lançamentos.';n.classList.remove('hidden')}
+ const fills=[];
+ vals.forEach(function(r){
+  const pct=r[4]/total*100,b=document.createElement('button');b.type='button';b.className='catrow'+(r[0]==='Outros'?' neutral':'');b.title='Ver lançamentos de '+r[0];
+  const nm=document.createElement('span');nm.className='cn';nm.textContent=r[0];
+  const tr=document.createElement('span');tr.className='ctrack';const f=document.createElement('span');f.className='catfill';tr.appendChild(f);fills.push([f,r[4]/max*100]);
+  const v=document.createElement('span');v.className='cv';v.textContent=money(r[4]);
+  const pc=document.createElement('span');pc.className='cp';pc.textContent=pct.toFixed(1).replace('.',',')+'%';
+  b.appendChild(nm);b.appendChild(tr);b.appendChild(v);b.appendChild(pc);
+  b.addEventListener('click',()=>drillCategory_(r[0],ytd));box.appendChild(b);
+ });
+ requestAnimationFrame(()=>requestAnimationFrame(()=>fills.forEach(a=>a[0].style.width=Math.max(1.5,a[1])+'%')));
+}
+function drillCategory_(cat,ytd){
+ const m=$('dashMonth').value||APP.today.slice(0,7),y=Number(m.slice(0,4)),mo=Number(m.slice(5,7));
+ setView('historico');
+ ['fType','fStatus','fCategory','fPayment','fCard','fTag'].forEach(id=>$(id).value='');$('fQ').value='';
+ $('fType').value='Despesa';$('fCategory').value=cat;
+ const last=new Date(y,mo,0).getDate(),mm=String(mo).padStart(2,'0');
+ HIST_YEAR=y;HIST_MONTH=mo;$('fFrom').value=y+'-'+(ytd?'01':mm)+'-01';$('fTo').value=y+'-'+mm+'-'+String(last).padStart(2,'0');
+ $('histMonthLabel').textContent=ytd?('Jan–'+MONTHS[mo-1]+'/'+y):(MONTHS[mo-1]+'/'+y);loadHistory();
+}
+function drawDashCharts_(d,cut,exp,cum){
+ DASH_ARGS=[d,cut,exp,cum];
+ const card=(d.annualExpensesCard||[]).slice(0,cut),acct=(d.annualExpensesAcct||[]).slice(0,cut),sel=cut-1,avg=Number(d.expenseAverage||0),cur=exp[sel]||0,now=new Date(),live=Number(d.year)===now.getFullYear()&&sel===now.getMonth();
+ $('gHeroSub').textContent=MONTHS_FULL[sel]+'/'+d.year+(live?' · mês em andamento':'');
+ $('gHeroVal').textContent=money(cur);
+ $('gHeroDelta').textContent=avg>0?(Math.abs((cur-avg)/avg*100).toFixed(0)+'% '+(cur>=avg?'acima':'abaixo')+' da média de '+money(avg)):'';
+ $('cHeroVal').textContent=money(cum[cum.length-1]||0);
+ $('cHeroSub').textContent='Janeiro a '+MONTHS_FULL[sel].toLowerCase()+' · '+money(cur)+' no último mês';
+ annualExpenseChart(exp,card,acct,avg,d.year,sel);cumChart(MONTHS.slice(0,cut),cum,exp,d.year);renderCategoryChart();
+}
+let _rz;window.addEventListener('resize',function(){clearTimeout(_rz);_rz=setTimeout(function(){if(DASH_ARGS&&$('dashboard').classList.contains('active'))drawDashCharts_.apply(null,DASH_ARGS)},150)});
+
+function localDateTimeValue(){const d=new Date(),pad=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+
+const COLORS=['var(--teal)','var(--brass)','var(--rose)','var(--ink)','var(--olive)','var(--plum)'];
+let DASH=null;
+function renderStale(st){const box=$('staleBox');if(!box)return;if(!st||!st.count){box.innerHTML='';return}
+ const t=[];if(st.incomeCount)t.push(st.incomeCount+' receita(s) vencida(s) como "A receber" ('+money(st.incomeTotal)+')');if(st.expenseCount)t.push(st.expenseCount+' despesa(s) vencida(s) como "A pagar" ('+money(st.expenseTotal)+')');
+ box.innerHTML='<div class="stale"><h4>Lançamentos vencidos ainda em aberto</h4><p>'+esc(t.join(' · '))+'. Eles entram no saldo projetado como se ainda fossem acontecer.'+(st.dupCount?' <b style="color:var(--rose)">'+st.dupCount+' parece(m) duplicado(s) de um lançamento já pago.</b>':'')+'</p>'+
+ st.items.map(x=>'<div class="srow"><span>'+esc(x.dateISO.split('-').reverse().join('/'))+' · '+esc(x.description)+(x.possibleDup?' <span class="sdup">possível duplicidade</span>':'')+'</span><span><b>'+(x.type==='Receita'?'+ ':'- ')+money(x.value)+'</b><button onclick="staleAct(\''+x.id+'\',\'pay\',\''+x.type+'\')">'+(x.type==='Receita'?'Marcar recebido':'Marcar pago')+'</button><button onclick="staleAct(\''+x.id+'\',\'del\')">Excluir</button></span></div>').join('')+'</div>'}
+function staleAct(id,act,type){if(act==='del'){if(!confirm('Excluir este lançamento?'))return;GSR.withSuccessHandler(()=>loadDash()).withFailureHandler(e=>alert(e.message||e)).deleteTransaction(id)}else{GSR.withSuccessHandler(()=>loadDash()).withFailureHandler(e=>alert(e.message||e)).markTransactionStatus(id,type==='Receita'?'Recebido':'Pago','')}}
+var MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function mLbl(k){var p=k.split('-');return MN[+p[1]-1]+'/'+p[0].slice(2)}
+function paintFree(f){var b=$('freeBox');if(!b)return;if(!f){b.innerHTML='';return}
+ b.innerHTML='<div class="freeb'+(f.deficit?' neg':'')+'"><div><b>'+(f.deficit?'Déficit nos próximos '+f.days+' dias':'Livre para gastar')+'</b><small>Saldo atual + receitas previstas ('+money(f.income)+') − contas ('+money(f.bills)+') − faturas ('+money(f.invoices)+') que vencem em '+f.days+' dias, incluindo vencidos.</small></div><div class="fv" style="color:var(--'+(f.deficit?'red':'green')+')">'+(f.deficit?'− ':'')+money(Math.abs(f.value))+'</div></div>'}
+function loadFuture(){
+ GSR.withSuccessHandler(function(c){
+  $('fuSub').textContent='Total a sair da conta até '+c.to.split('-').reverse().join('/')+': '+money(c.total)+(c.overdue>0?' (inclui '+money(c.overdue)+' vencido)':'');
+  $('fuMonths').innerHTML=(c.months.length?'<div class="flg"><span><b style="background:var(--teal)"></b>Faturas</span><span><b style="background:var(--brass)"></b>Contas fixas</span><span><b style="background:var(--muted)"></b>Outras</span></div>':'')+c.months.map(function(m,i){var t=m.total||1;
+   return '<details'+(i===0?' open':'')+'><summary><span>'+mLbl(m.month)+'</span><span>'+money(m.total)+'</span></summary><div class="fsplit"><i style="width:'+(m.fatura/t*100)+'%;background:var(--teal)"></i><i style="width:'+(m.fixa/t*100)+'%;background:var(--brass)"></i><i style="width:'+(m.outra/t*100)+'%;background:var(--muted)"></i></div>'+
+   m.items.map(function(it){return '<div class="fit"><span>'+esc(it.date.split('-').reverse().join('/').slice(0,5))+' · '+esc(it.description)+(it.projected?' (previsto)':'')+(it.overdue?' <b style="color:var(--rose)">vencido</b>':'')+'</span><span>'+money(it.value)+'</span></div>'}).join('')+'</details>'}).join('')||'Nada a vencer.'
+ }).getCommitments90(90);
+ GSR.withSuccessHandler(function(f){
+  $('fvSub').textContent=f.year+': fixas '+money(f.totalFixed)+' ('+String(f.fixedShare).replace('.',',')+'%) · variáveis '+money(f.totalVariable);
+  var mx=Math.max.apply(null,f.fixed.map(function(v,i){return v+f.variable[i]}).concat([1]));
+  $('fvBox').innerHTML='<div class="flg"><span><b style="background:var(--brass)"></b>Fixas</span><span><b style="background:var(--teal)"></b>Variáveis</span></div>'+f.fixed.map(function(v,i){var w=f.variable[i];if(!v&&!w)return '';
+   return '<div class="fvr"><div class="l"><span>'+MN[i]+'</span><span>'+money(v+w)+'</span></div><div class="fsplit" style="width:'+((v+w)/mx*100)+'%"><i style="width:'+(v/(v+w||1)*100)+'%;background:var(--brass)"></i><i style="width:'+(w/(v+w||1)*100)+'%;background:var(--teal)"></i></div></div>'}).join('')
+ }).getFixedVsVariable(new Date().getFullYear());
+}
+function loadDash(){if(!APP)return;const m=$('dashMonth').value||APP.today.slice(0,7);GSR.withSuccessHandler(d=>{DASH=d;renderStale(d.staleOpen);paintFree(d.free);loadFuture();$('kSaldo').textContent=money(d.currentBalance);$('kPaid').textContent=money(d.paid);$('kPaidSub').textContent=d.paid>0?(money(d.paidAccounts||0)+' contas e Pix · '+money(d.paidInvoices||0)+' faturas'):'';$('kReceived').textContent=money(d.received);$('kToPay').textContent=money(d.toPay);$('kToReceive').textContent=money(d.toReceive);$('kComp').textContent=money(d.committed);$('kProj').textContent=money(d.monthEndBeforeInvest);$('kSpend').textContent=money(Math.max(0,d.spendable));$('kStatus').textContent=d.status;$('kOverdue').textContent=money(d.overdueTotal)+(d.overdueCount?' ('+d.overdueCount+')':'');$('kOverdue').parentElement.style.color=d.overdueTotal>0?'var(--red)':'';
+ const cut=Number(d.cutoff||12);
+ $('projBody').innerHTML=d.projection.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+money(r[1])+'</td><td>'+money(Number(r[2])+Number(r[6]||0))+'</td><td>'+money(r[3])+'</td><td class="'+(r[4]<0?'red':'green')+'">'+money(r[4])+'</td><td class="'+(r[5]<0?'red':'green')+'">'+money(r[5])+'</td></tr>').join('');$('dashInvoices').innerHTML=d.invoices.map(r=>'<tr><td>'+esc(r.card)+'</td><td>'+esc(r.due)+'</td><td>'+money(r.total)+'</td><td>'+money(r.paid)+'</td><td>'+money(r.outstanding)+'</td><td>'+fmtStatus(r.status)+'</td></tr>').join('')||'<tr><td colspan="6" class="small">Nenhuma fatura no m\u00eas.</td></tr>';
+ const exp=(d.annualExpenses||[]).slice(0,cut);
+ let running=0;const cum=exp.map(v=>Number((running+=v).toFixed(2)));
+ drawDashCharts_(d,cut,exp,cum)}).withFailureHandler(e=>{$('kStatus').textContent='Erro no Dashboard: '+(e.message||e)}).getDashboardV2({month:m})}
+function kpiGo(kind){
+ if(!APP)return;
+ const m=$('dashMonth').value||APP.today.slice(0,7);
+ if(kind==='saldo'){openBalanceModal();return}
+ if(kind==='overdue'){setView('faturas');$('invMonth').value='';loadInvoices();return}
+ setView('historico');
+ ['fType','fStatus','fCategory','fPayment','fCard','fTag'].forEach(id=>$(id).value='');$('fQ').value='';
+ const map={paid:['Despesa','Pago'],received:['Receita','Recebido'],topay:['Despesa','A pagar'],toreceive:['Receita','A receber']};
+ const cfg=map[kind];if(cfg){$('fType').value=cfg[0];$('fStatus').value=cfg[1]}
+ histSetMonth(Number(m.slice(0,4)),Number(m.slice(5,7)));
+}
+function renderCategoryChart(){if(!DASH)return;categoryChart($('catAccum').checked?(DASH.categoriesYTD||[]):(DASH.categories||[]))}
+loadApp();
+</script></body></html>
