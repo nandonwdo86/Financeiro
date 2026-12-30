@@ -19,13 +19,16 @@ Falar ou enviar um comprovante ao agente e o lançamento entrar sozinho no siste
   devem ser apagadas e clonadas de novo, sem enviar nada delas.
 
 ## Falta
-1. JF revisar `fix/escrita-segura` e `docs/publicacao-e-sanitizacao`.
-2. Nando (e Pamela, se afetar o uso) aprovar; juntar na `main`.
+1. JF conferir os ajustes pedidos na decisão (`revisoes/`, branch `docs/revisao-claude`), já aplicados no fix:
+   categoria obrigatória; cartão inativo barrado em compra nova (editar compra antiga dele continua permitido);
+   canceladas fora das projeções (testado; nenhuma projeção lê as parcelas canceladas).
+2. Juntar os dois branches na `main`.
 3. Testar em cópia da planilha (abaixo).
 4. Publicar no sistema oficial, só com decisão do casal.
 5. Corrigir conta fixa atrasada fora do "Livre para gastar" e das projeções.
 6. Conferir na aba Recorrentes se há algum com Forma = Cartão.
-7. Desenhar e implementar o lançamento pelo agente, com confirmação e sem duplicar.
+7. Desenhar e implementar o lançamento pelo agente, com confirmação, sem duplicar e com teto de
+   parcelas menor que o do uso manual (proposta: 24; o manual segue em 360).
 
 Opcional: pedir ao suporte do GitHub a remoção das versões antigas ainda em cache.
 
