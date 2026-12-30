@@ -355,11 +355,15 @@ function validateTransaction_(p,old){
   if(p.status)validateStatus_(p.type,p.status);
   if(p.payment&&['Conta','Pix','Cartão'].indexOf(p.payment)<0)throw new Error('Forma de pagamento inválida.');
   const cat=String(p.category||'').trim();
-  if(cat&&!(old&&cat===String(old[4]).trim())&&getCategoryList_(p.type).indexOf(cat)<0)throw new Error('Categoria não cadastrada.');
+  if(!cat)throw new Error('Selecione a categoria.');
+  if(!(old&&cat===String(old[4]).trim())&&getCategoryList_(p.type).indexOf(cat)<0)throw new Error('Categoria não cadastrada.');
   if(p.payment==='Cartão'){
     if(p.type==='Receita')throw new Error('Receita não pode usar cartão.');
     if(!p.card)throw new Error('Selecione o cartão.');
-    if(!getCards_().some(c=>c.name===String(p.card).trim()))throw new Error('Cartão não encontrado.');
+    const card=getCards_().find(c=>c.name===String(p.card).trim());
+    if(!card)throw new Error('Cartão não encontrado.');
+    // Cartão inativo não recebe compra nova; editar uma compra que já era dele continua permitido.
+    if(!card.active&&!(old&&String(old[6])===card.name))throw new Error('Cartão inativo.');
     const q=Number(p.installments||1);
     if(!(q>=1&&q<=360&&Math.floor(q)===q))throw new Error('Número de parcelas inválido.');
   }
