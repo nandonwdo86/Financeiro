@@ -23,6 +23,7 @@
 
 <!-- Cole aqui o parecer completo (aprovado / aprovado com ressalvas / reprovado) ou o link/resumo. Prompt pronto em docs/prompt-revisao-claude.md. -->
 
+- Arquivo em `revisoes/`:
 - Parecer:
 - Ressalvas aceitas:
 - Ressalvas recusadas e por quê:

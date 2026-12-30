@@ -58,10 +58,12 @@ ideia / problema
                  concorrência), conforme o desenho da mudança
       │
       ▼
-8. Publicação    Só com decisão explícita do casal: clasp push + nova versão
-                 do web app, backup datado antes, conferência do primeiro
-                 uso real. Rollback: revogar tokens ou republicar a versão
-                 anterior
+8. Publicação    Só com decisão explícita do casal. NUNCA enviar a cópia sanitizada:
+                 backup datado, clasp pull da versão vigente em pasta separada,
+                 aplicar nela só o diff aprovado, revisar, clasp push e nova
+                 versão do web app, conferir o primeiro uso real. O
+                 appsscript.json daqui é modelo: não publicar sem comparar com o
+                 vigente. Rollback: revogar tokens ou republicar a versão anterior
 ```
 
 Mudanças só de documentação (análise, desenho, protocolo) seguem os passos
@@ -100,6 +102,8 @@ Mudanças só de documentação (análise, desenho, protocolo) seguem os passos
    prompt) descrevendo o que revisar.
 2. Cole no Claude Pro o prompt de `docs/prompt-revisao-claude.md`,
    preenchendo branch/PR e foco da revisão.
+O registro principal de revisões é a pasta `revisoes/` (ver o README de lá).
+
 3. Traga o parecer completo ao JF (colar na conversa basta). O JF confere,
    incorpora e devolve o resumo do que mudou.
 

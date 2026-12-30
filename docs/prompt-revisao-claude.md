@@ -64,6 +64,8 @@ que você conferiu para concluir isso.
 
 ---
 
+Registre o parecer em `revisoes/`, seguindo `revisoes/MODELO.md`.
+
 ## Depois da resposta
 
 1. Traga o parecer completo ao JF (colar na conversa basta).
