@@ -31,3 +31,33 @@ Sem dados pessoais ou valores reais neste arquivo. Situação geral: `docs/andam
 - Resumo mensal para o casal.
 - Cópia de segurança automática da planilha.
 - Guardar no repositório os testes com planilha simulada.
+
+## 6. Pesquisa de 29/12/2026 (propostas)
+
+### Velocidade
+- Guardar no aparelho o último painel e mostrá-lo na hora, atualizando em seguida (com aviso
+  "atualizando"). Maior ganho percebido esperado; dados ficam no celular.
+- Guardar o painel também no servidor (CacheService, limite de 100 KB por item), apagando a cada
+  lançamento. Edição manual na planilha demoraria a aparecer.
+- Guia do Google: poucas chamadas de serviço, leitura e escrita em lote, cache, dados carregados depois da tela.
+  https://developers.google.com/apps-script/guides/support/best-practices
+  https://developers.google.com/apps-script/guides/html/best-practices
+  https://www.andrewroberts.net/2024/12/optimising-google-apps-script-web-apps/
+
+### Segurança do lançamento automático
+- Texto que começa com "=" vira fórmula na planilha: neutralizar descrição, observações e tag antes de
+  gravar (importante quando o texto vem de comprovante).
+
+### Funções vistas em projetos parecidos
+- Orçamento por categoria, com aviso em 80% e 100%.
+- Importar extrato (CSV) e apontar duplicados e lançamentos faltando.
+- Categoria sugerida automaticamente pelo histórico.
+- Metas de economia.
+  https://github.com/ouriva/ouriva
+  https://github.com/ilramdhan/dompetku/wiki
+
+### Skills
+- Não são necessárias agora; o `CLAUDE.md` já guarda as regras do projeto.
+- Referências para consulta (de terceiros: ler antes de instalar, não auditadas):
+  https://github.com/eliasgdev/apps-script-sheets (nova, pouco usada)
+  https://github.com/henkisdabro/wookstar-claude-plugins/blob/main/plugins/google-apps-script/skills/google-apps-script/SKILL.md
